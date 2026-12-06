@@ -1,0 +1,159 @@
+.wrapper {
+  position: relative;
+}
+
+.triggerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s ease;
+}
+
+.triggerBtn:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.dualDot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.surfaceDot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.accentDot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-left: -4px;
+  border: 1.5px solid var(--bg-surface);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 316px;
+  padding: 15px;
+  border-radius: 15px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: popIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.groupLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+  letter-spacing: 0.02em;
+}
+
+.themeList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.themeOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.themeOption:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+}
+
+.themeOptionActive {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.themePreviewCard {
+  width: 32px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  display: flex;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.accentGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.accentPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 31px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.14s ease;
+}
+
+.accentPill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.accentPillActive {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.swatchCircle {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
