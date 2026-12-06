@@ -130,6 +130,14 @@ export async function createGithubRepo(
   });
 }
 
+function isEmptyRepositoryError(err: unknown): boolean {
+  return (
+    err instanceof GithubApiError &&
+    err.status === 409 &&
+    /empty/i.test(err.message)
+  );
+}
+
 export async function getExistingFileSha(
   profile: GithubProfile,
   repoPath: string,
@@ -149,7 +157,10 @@ export async function getExistingFileSha(
     }
     return null;
   } catch (err) {
-    if (err instanceof GithubApiError && err.status === 404) {
+    if (
+      err instanceof GithubApiError &&
+      (err.status === 404 || isEmptyRepositoryError(err))
+    ) {
       return null;
     }
     throw err;
@@ -180,7 +191,11 @@ export async function uploadImageToGithub(
 
   const base64Content = await blobToBase64(params.blob);
 
-  const sendPut = async (pathToPut: string, shaToUse: string | null) => {
+  const sendPut = async (
+    pathToPut: string,
+    shaToUse: string | null,
+    includeBranch = true,
+  ) => {
     const finalFile = extractNameFromPath(pathToPut);
     const commitMessage = (
       profile.commitTemplate || 'chore(picbed): upload {{filename}}'
@@ -194,8 +209,10 @@ export async function uploadImageToGithub(
     const payload: Record<string, string> = {
       message: commitMessage,
       content: base64Content,
-      branch: profile.branch,
     };
+    if (includeBranch && profile.branch) {
+      payload.branch = profile.branch;
+    }
     if (shaToUse) {
       payload.sha = shaToUse;
     }
@@ -209,16 +226,22 @@ export async function uploadImageToGithub(
 
   let result: GithubUploadResponse;
   try {
-    result = await sendPut(finalPath, existingSha);
+    result = await sendPut(finalPath, existingSha, true);
   } catch (err) {
-    // Automatically recover from transient 409 Git ref race condition
-    if (err instanceof GithubApiError && err.status === 409) {
+    if (
+      isEmptyRepositoryError(err) ||
+      (err instanceof GithubApiError && err.status === 404 && !existingSha)
+    ) {
+      // Uninitialized empty Git repository: omit branch parameter to initialize default branch
+      result = await sendPut(finalPath, null, false);
+    } else if (err instanceof GithubApiError && err.status === 409) {
+      // Automatically recover from transient 409 Git ref race condition
       const refreshedSha = await getExistingFileSha(profile, finalPath);
       if (refreshedSha && profile.conflictStrategy === 'rename') {
         finalPath = appendUniqueSuffix(finalPath);
-        result = await sendPut(finalPath, null);
+        result = await sendPut(finalPath, null, true);
       } else {
-        result = await sendPut(finalPath, refreshedSha);
+        result = await sendPut(finalPath, refreshedSha, true);
       }
     } else {
       throw err;
@@ -267,17 +290,34 @@ export async function syncGalleryFromGithubTree(
   profile: GithubProfile,
   options?: { restrictToBaseDir?: boolean },
 ): Promise<{ images: GalleryImage[]; folders: string[]; truncated: boolean }> {
+  const normalizedBase = normalizeRepoPath(profile.baseDir);
   const endpoint = `/repos/${encodeURIComponent(profile.owner)}/${encodeURIComponent(
     profile.repo,
   )}/git/trees/${encodeURIComponent(profile.branch)}?recursive=1`;
 
-  const res = await githubRequest<{
+  let res: {
     sha: string;
     tree: GithubTreeItem[];
     truncated?: boolean;
-  }>(endpoint, profile.token);
+  };
 
-  const normalizedBase = normalizeRepoPath(profile.baseDir);
+  try {
+    res = await githubRequest<{
+      sha: string;
+      tree: GithubTreeItem[];
+      truncated?: boolean;
+    }>(endpoint, profile.token);
+  } catch (err) {
+    // Newly created GitHub repository with 0 commits returns 409 "Git Repository is empty."
+    if (isEmptyRepositoryError(err)) {
+      return {
+        images: [],
+        folders: normalizedBase ? [normalizedBase] : [],
+        truncated: false,
+      };
+    }
+    throw err;
+  }
   const folderSet = new Set<string>();
   if (normalizedBase) folderSet.add(normalizedBase);
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import {
   CheckCircle2,
+  ExternalLink,
   Eye,
   EyeOff,
   FolderGit2,
@@ -388,9 +389,23 @@ export function GithubConfigModal({ open, onClose }: GithubConfigModalProps) {
               <div className={styles.fieldGroup}>
                 <div className={styles.fieldLabel}>
                   <span>GitHub Personal Access Token (PAT) *</span>
-                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-                    需勾选 repo 或 Contents: Read & write 权限
-                  </span>
+                  <a
+                    href="https://github.com/settings/tokens/new?description=PrismHub-PicBed&scopes=repo"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      fontSize: 12,
+                      color: 'var(--accent-text)',
+                      textDecoration: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      fontWeight: 600,
+                    }}
+                  >
+                    <span>点此前往 GitHub 一键生成令牌（已自动勾选权限）</span>
+                    <ExternalLink size={12} />
+                  </a>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <div style={{ position: 'relative', flex: 1 }}>

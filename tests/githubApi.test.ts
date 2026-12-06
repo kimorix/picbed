@@ -166,6 +166,19 @@ describe('GitHub REST API storage service', () => {
     expect(restricted.folders).toContain('images/2026');
   });
 
+  it('handles brand-new empty GitHub repositories (409 Git Repository is empty) gracefully', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ message: 'Git Repository is empty.' }), {
+        status: 409,
+      }),
+    );
+
+    const synced = await syncGalleryFromGithubTree(mockProfile);
+    expect(synced.images).toEqual([]);
+    expect(synced.folders).toEqual(['images']);
+    expect(synced.truncated).toBe(false);
+  });
+
   it('deletes image from GitHub with blob sha', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(JSON.stringify({ commit: { sha: 'del-1' } }), { status: 200 }),
