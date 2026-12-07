@@ -63,12 +63,6 @@
   white-space: nowrap;
 }
 
-.brandSub {
-  font-size: 11px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
 .collapseBtn {
   width: 28px;
   height: 28px;
@@ -125,7 +119,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--success);
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
   flex-shrink: 0;
 }
 
@@ -133,46 +128,70 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--warning);
+  background: var(--accent-primary);
+  opacity: 0.65;
   flex-shrink: 0;
 }
 
-.visibilityToggleBtn {
-  width: 100%;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
+/* Compact animated visibility toggle pill in repoHeader */
+.visPill {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: all 0.15s ease;
-}
-
-.visibilityPublic {
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
   background: var(--accent-soft);
   color: var(--accent-text);
   border: 1px solid var(--border-accent);
+  overflow: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease, transform 0.15s ease;
 }
 
-.visibilityPublic:hover:not(:disabled) {
+.visPill:hover:not(:disabled) {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
   border-color: var(--btn-primary-bg);
+  transform: translateY(-0.5px);
 }
 
-.visibilityPrivate {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-fg);
-  border: 1px solid var(--btn-primary-bg);
+.visIconSlot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.visibilityPrivate:hover:not(:disabled) {
-  background: var(--accent-primary-hover);
-  color: var(--btn-primary-fg);
-  border-color: var(--accent-primary-hover);
+.visIconDefault,
+.visIconHover {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.visIconHover {
+  transform: translateY(100%) scale(0.8);
+  opacity: 0;
+}
+
+.visPill:hover:not(:disabled) .visIconDefault {
+  transform: translateY(-100%) scale(0.8);
+  opacity: 0;
+}
+
+.visPill:hover:not(:disabled) .visIconHover {
+  transform: translateY(0) scale(1);
+  opacity: 1;
 }
 
 .repoTitle {
@@ -205,12 +224,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.repoActions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
 }
 
 /* Navigation Tree */
@@ -357,52 +370,12 @@
   margin: 4px 0;
 }
 
-/* Bottom Stats & Quick Theme Bar */
+/* Bottom Storage Stats */
 .footerStack {
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: 100%;
-}
-
-.quickThemeRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-}
-
-.quickThemeLabel {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.swatchDots {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.swatchDotBtn {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(128, 128, 128, 0.35);
-  padding: 0;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
-}
-
-.swatchDotBtn:hover {
-  transform: scale(1.16);
-}
-
-.swatchDotActive {
-  box-shadow: 0 0 0 2px var(--bg-sidebar), 0 0 0 3.5px var(--text-primary);
-  transform: scale(1.1);
 }
 
 .statsCard {

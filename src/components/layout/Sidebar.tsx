@@ -17,7 +17,6 @@ import {
   Unlock,
   X,
 } from 'lucide-react';
-import { SURFACE_THEME_OPTIONS } from '@/constants/themePresets';
 import { getRepoInfo, updateRepoVisibility } from '@/services/githubApi';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { applyMetadataOverlay, useGalleryStore } from '@/stores/useGalleryStore';
@@ -47,8 +46,6 @@ export function Sidebar({
   const upsertProfile = useConfigStore((s) => s.upsertProfile);
   const sidebarCollapsed = useConfigStore((s) => s.sidebarCollapsed);
   const toggleSidebarCollapsed = useConfigStore((s) => s.toggleSidebarCollapsed);
-  const theme = useConfigStore((s) => s.theme);
-  const setTheme = useConfigStore((s) => s.setTheme);
 
   const metadataMap = useGalleryStore((s) => s.metadataMap);
   const activeFolder = useGalleryStore((s) => s.activeFolder);
@@ -322,6 +319,48 @@ export function Sidebar({
                   />
                   {activeProfile ? 'GitHub 已连接' : '演示沙盒模式'}
                 </span>
+
+                {activeProfile && (
+                  <button
+                    type="button"
+                    className={styles.visPill}
+                    disabled={togglingVis}
+                    onClick={() => void handleToggleRepoVisibility()}
+                    title={
+                      activeProfile.isPrivate
+                        ? '当前私有库，点击切换为公开库'
+                        : '当前公开库，点击切换为私有库'
+                    }
+                  >
+                    <span className={styles.visIconSlot}>
+                      <span className={styles.visIconDefault}>
+                        {activeProfile.isPrivate ? (
+                          <Lock size={11} />
+                        ) : (
+                          <Unlock size={11} />
+                        )}
+                      </span>
+                      <span className={styles.visIconHover}>
+                        {activeProfile.isPrivate ? (
+                          <Unlock size={11} />
+                        ) : (
+                          <Lock size={11} />
+                        )}
+                      </span>
+                    </span>
+                    <span>
+                      {togglingVis
+                        ? '切换中'
+                        : confirmToggleVis
+                          ? activeProfile.isPrivate
+                            ? '确认公开?'
+                            : '确认私有?'
+                          : activeProfile.isPrivate
+                            ? '私有'
+                            : '公开'}
+                    </span>
+                  </button>
+                )}
               </div>
 
               {profiles.length > 0 && (
@@ -363,56 +402,18 @@ export function Sidebar({
                       </span>
                     )}
                   </div>
-                  <div className={styles.repoActions}>
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => void handleSync()}
-                      disabled={isSyncing}
-                    >
-                      <RefreshCw
-                        size={12}
-                        className={isSyncing ? 'spin-icon' : ''}
-                      />
-                      {isSyncing ? '同步中' : '同步仓库'}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={onOpenSettings}
-                    >
-                      <Settings2 size={12} />
-                      仓库设置
-                    </button>
-                  </div>
-
                   <button
                     type="button"
-                    className={clsx(
-                      styles.visibilityToggleBtn,
-                      activeProfile.isPrivate
-                        ? styles.visibilityPrivate
-                        : styles.visibilityPublic,
-                    )}
-                    disabled={togglingVis}
-                    onClick={() => void handleToggleRepoVisibility()}
+                    className="btn btn-sm"
+                    style={{ width: '100%' }}
+                    onClick={() => void handleSync()}
+                    disabled={isSyncing}
                   >
-                    {activeProfile.isPrivate ? (
-                      <Lock size={13} />
-                    ) : (
-                      <Unlock size={13} />
-                    )}
-                    <span>
-                      {togglingVis
-                        ? '正在切换可见性...'
-                        : confirmToggleVis
-                          ? activeProfile.isPrivate
-                            ? '再次点击确认转为公开库'
-                            : '再次点击确认转为私有库'
-                          : activeProfile.isPrivate
-                            ? '当前私有库 · 点击转为公开'
-                            : '当前公开库 · 点击转为私有'}
-                    </span>
+                    <RefreshCw
+                      size={12}
+                      className={isSyncing ? 'spin-icon' : ''}
+                    />
+                    {isSyncing ? '同步中...' : '同步仓库'}
                   </button>
                 </>
               ) : (
@@ -564,28 +565,8 @@ export function Sidebar({
               </div>
             </div>
 
-            {/* Footer: Instant Theme Swatch Strip + Storage Stats */}
+            {/* Footer: Storage Stats */}
             <div className={styles.footerStack}>
-              <div className={styles.quickThemeRow}>
-                <span className={styles.quickThemeLabel}>快速换肤</span>
-                <div className={styles.swatchDots}>
-                  {SURFACE_THEME_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={clsx(
-                        styles.swatchDotBtn,
-                        theme === opt.id && styles.swatchDotActive,
-                      )}
-                      style={{ backgroundColor: opt.canvasHex }}
-                      onClick={() => setTheme(opt.id)}
-                      title={`切换底色：${opt.label}`}
-                      aria-label={`切换底色为${opt.label}`}
-                    />
-                  ))}
-                </div>
-              </div>
-
               <div className={styles.statsCard}>
                 <div className={styles.statsGrid}>
                   <div className={styles.statItem}>
