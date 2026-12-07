@@ -322,40 +322,6 @@ export function Sidebar({
                   />
                   {activeProfile ? 'GitHub 已连接' : '演示沙盒模式'}
                 </span>
-                {activeProfile && (
-                  <button
-                    type="button"
-                    className={styles.visibilityBadge}
-                    style={{
-                      border: '1px solid var(--border-subtle)',
-                      cursor: togglingVis ? 'wait' : 'pointer',
-                    }}
-                    disabled={togglingVis}
-                    onClick={() => void handleToggleRepoVisibility()}
-                    title={
-                      activeProfile.isPrivate
-                        ? '当前为私有库，点击切换为公开库'
-                        : '当前为公开库，点击切换为私有库'
-                    }
-                  >
-                    {activeProfile.isPrivate ? (
-                      <Lock size={10} />
-                    ) : (
-                      <Unlock size={10} />
-                    )}
-                    <span>
-                      {togglingVis
-                        ? '切换中...'
-                        : confirmToggleVis
-                          ? activeProfile.isPrivate
-                            ? '确认转公开?'
-                            : '确认转私有?'
-                          : activeProfile.isPrivate
-                            ? '私有库'
-                            : '公开库'}
-                    </span>
-                  </button>
-                )}
               </div>
 
               {profiles.length > 0 && (
@@ -419,6 +385,35 @@ export function Sidebar({
                       仓库设置
                     </button>
                   </div>
+
+                  <button
+                    type="button"
+                    className={clsx(
+                      styles.visibilityToggleBtn,
+                      activeProfile.isPrivate
+                        ? styles.visibilityPrivate
+                        : styles.visibilityPublic,
+                    )}
+                    disabled={togglingVis}
+                    onClick={() => void handleToggleRepoVisibility()}
+                  >
+                    {activeProfile.isPrivate ? (
+                      <Lock size={13} />
+                    ) : (
+                      <Unlock size={13} />
+                    )}
+                    <span>
+                      {togglingVis
+                        ? '正在切换可见性...'
+                        : confirmToggleVis
+                          ? activeProfile.isPrivate
+                            ? '再次点击确认转为公开库'
+                            : '再次点击确认转为私有库'
+                          : activeProfile.isPrivate
+                            ? '当前私有库 · 点击转为公开'
+                            : '当前公开库 · 点击转为私有'}
+                    </span>
+                  </button>
                 </>
               ) : (
                 <>

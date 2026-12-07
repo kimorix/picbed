@@ -137,16 +137,42 @@
   flex-shrink: 0;
 }
 
-.visibilityBadge {
+.visibilityToggleBtn {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  color: var(--text-muted);
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--bg-input);
-  white-space: nowrap;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.visibilityPublic {
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.visibilityPublic:hover:not(:disabled) {
+  background: var(--success);
+  color: #ffffff;
+  border-color: var(--success);
+}
+
+.visibilityPrivate {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+.visibilityPrivate:hover:not(:disabled) {
+  background: var(--warning);
+  color: #ffffff;
+  border-color: var(--warning);
 }
 
 .repoTitle {
