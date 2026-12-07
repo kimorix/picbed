@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { SURFACE_THEME_OPTIONS } from '@/constants/themePresets';
-import { getRepoInfo } from '@/services/githubApi';
+import { getRepoInfo, updateRepoVisibility } from '@/services/githubApi';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { applyMetadataOverlay, useGalleryStore } from '@/stores/useGalleryStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -64,6 +64,8 @@ export function Sidebar({
 
   const [addingFolder, setAddingFolder] = useState(false);
   const [newFolderInput, setNewFolderInput] = useState('');
+  const [confirmToggleVis, setConfirmToggleVis] = useState(false);
+  const [togglingVis, setTogglingVis] = useState(false);
 
   const activeProfile =
     !demoModeForced && activeProfileId
@@ -126,6 +128,48 @@ export function Sidebar({
         description: err instanceof Error ? err.message : '请检查网络与 Token 权限',
         variant: 'error',
       });
+    }
+  };
+
+  const handleToggleRepoVisibility = async () => {
+    if (!activeProfile) return;
+    if (!confirmToggleVis) {
+      setConfirmToggleVis(true);
+      setTimeout(() => setConfirmToggleVis(false), 3500);
+      return;
+    }
+
+    const targetPrivate = !activeProfile.isPrivate;
+    setTogglingVis(true);
+    try {
+      await updateRepoVisibility(
+        activeProfile.token,
+        activeProfile.owner,
+        activeProfile.repo,
+        targetPrivate,
+      );
+      const updated = { ...activeProfile, isPrivate: targetPrivate };
+      upsertProfile(updated, true);
+      await syncFromGithub(updated, restrictSyncToBaseDir);
+      pushToast({
+        title: targetPrivate
+          ? `已将仓库 ${activeProfile.repo} 转为私有库（Private）`
+          : `已将仓库 ${activeProfile.repo} 转为公开库（Public）`,
+        description: targetPrivate
+          ? '外部无法直接浏览仓库，图床内已自动启用鉴权预览与签名直链'
+          : '现在所有图片均可使用永久 jsDelivr 加速直链',
+        variant: 'success',
+      });
+    } catch {
+      pushToast({
+        title: '当前令牌无修改仓库可见性权限',
+        description:
+          'Classic 令牌需勾选完整 repo，Fine-grained 令牌需开启 Administration 读写权限，或直接前往 GitHub 仓库 Settings 修改',
+        variant: 'warning',
+      });
+    } finally {
+      setTogglingVis(false);
+      setConfirmToggleVis(false);
     }
   };
 
@@ -282,14 +326,38 @@ export function Sidebar({
                   {activeProfile ? 'GitHub 已连接' : '演示沙盒模式'}
                 </span>
                 {activeProfile && (
-                  <span className={styles.visibilityBadge}>
+                  <button
+                    type="button"
+                    className={styles.visibilityBadge}
+                    style={{
+                      border: '1px solid var(--border-subtle)',
+                      cursor: togglingVis ? 'wait' : 'pointer',
+                    }}
+                    disabled={togglingVis}
+                    onClick={() => void handleToggleRepoVisibility()}
+                    title={
+                      activeProfile.isPrivate
+                        ? '当前为私有库，点击切换为公开库'
+                        : '当前为公开库，点击切换为私有库'
+                    }
+                  >
                     {activeProfile.isPrivate ? (
                       <Lock size={10} />
                     ) : (
                       <Unlock size={10} />
                     )}
-                    {activeProfile.isPrivate ? '私有库' : '公开库'}
-                  </span>
+                    <span>
+                      {togglingVis
+                        ? '切换中...'
+                        : confirmToggleVis
+                          ? activeProfile.isPrivate
+                            ? '确认转公开?'
+                            : '确认转私有?'
+                          : activeProfile.isPrivate
+                            ? '私有库'
+                            : '公开库'}
+                    </span>
+                  </button>
                 )}
               </div>
 
