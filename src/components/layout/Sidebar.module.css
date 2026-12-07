@@ -1,63 +1,102 @@
 .sidebar {
-  width: 268px;
+  width: 256px;
   flex-shrink: 0;
   height: 100%;
   background: var(--bg-sidebar);
   border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  padding: 18px 14px 14px;
-  gap: 16px;
+  padding: 14px 12px 12px;
+  gap: 14px;
   z-index: 60;
-  transition: transform 0.24s ease;
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    padding 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s ease;
+  overflow: hidden;
+}
+
+.sidebarCollapsed {
+  width: 68px;
+  padding: 14px 10px 12px;
+  align-items: center;
 }
 
 .brandRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 6px;
+  gap: 8px;
+  padding: 0 4px;
+  width: 100%;
+  min-height: 36px;
+}
+
+.brandRowCollapsed {
+  justify-content: center;
+  padding: 0;
 }
 
 .brandLeft {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .logoMark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   background: var(--logo-bg);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--logo-fg);
   box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
 }
 
 .brandTitle {
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .brandSub {
   font-size: 11px;
   color: var(--text-muted);
-  margin-top: 1px;
+  white-space: nowrap;
 }
 
+.collapseBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.collapseBtn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+/* Repo Connection Card */
 .repoCard {
-  padding: 12px;
-  border-radius: 13px;
+  padding: 11px;
+  border-radius: 12px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .repoCardDemo {
@@ -69,7 +108,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .statusDotWrap {
@@ -79,6 +118,7 @@
   font-size: 11.5px;
   font-weight: 600;
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .dotOnline {
@@ -86,7 +126,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 8px var(--success);
+  flex-shrink: 0;
 }
 
 .dotDemo {
@@ -94,6 +134,19 @@
   height: 7px;
   border-radius: 50%;
   background: var(--warning);
+  flex-shrink: 0;
+}
+
+.visibilityBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-input);
+  white-space: nowrap;
 }
 
 .repoTitle {
@@ -108,7 +161,7 @@
 .repoMeta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
   font-size: 11px;
   color: var(--text-secondary);
@@ -119,58 +172,65 @@
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  border-radius: 6px;
+  border-radius: 5.5px;
   background: var(--bg-input);
   border: 1px solid var(--border-subtle);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .repoActions {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
+/* Navigation Tree */
 .navScroll {
   flex: 1;
+  width: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-right: 2px;
+  gap: 14px;
 }
 
 .sectionGroup {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .sectionHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 8px 5px;
+  padding: 0 8px 4px;
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 
-.iconAction {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  padding: 2px 4px;
-  border-radius: 5px;
+.newFolderTrigger {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11px;
 }
 
-.iconAction:hover {
+.newFolderTrigger:hover {
+  border-color: var(--border-strong);
   color: var(--text-primary);
-  background: var(--bg-surface-hover);
 }
 
 .navItem {
@@ -179,15 +239,16 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  padding: 8px 10px;
-  border-radius: 9px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8.5px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   text-align: left;
-  transition: all 0.14s ease;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .navItem:hover {
@@ -204,7 +265,7 @@
 .navLabel {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -213,7 +274,9 @@
 
 .countBadge {
   font-size: 11px;
-  padding: 1px 7px;
+  min-width: 20px;
+  text-align: center;
+  padding: 1px 6px;
   border-radius: 999px;
   background: var(--bg-input);
   color: var(--text-muted);
@@ -223,17 +286,107 @@
 .newFolderForm {
   display: flex;
   gap: 5px;
-  padding: 4px 4px 6px;
+  padding: 4px 2px 6px;
+}
+
+/* Collapsed Icon Rail Items */
+.railList {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  flex: 1;
+}
+
+.railBtn {
+  width: 42px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.14s ease;
+}
+
+.railBtn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.railBtnActive {
+  background: var(--accent-soft);
+  border-color: var(--border-accent);
+  color: var(--accent-text);
+}
+
+.railDivider {
+  width: 28px;
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 4px 0;
+}
+
+/* Bottom Stats & Quick Theme Bar */
+.footerStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.quickThemeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.quickThemeLabel {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.swatchDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatchDotBtn {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(128, 128, 128, 0.35);
+  padding: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.swatchDotBtn:hover {
+  transform: scale(1.16);
+}
+
+.swatchDotActive {
+  box-shadow: 0 0 0 2px var(--bg-sidebar), 0 0 0 3.5px var(--text-primary);
+  transform: scale(1.1);
 }
 
 .statsCard {
-  padding: 12px;
-  border-radius: 12px;
+  padding: 10px 11px;
+  border-radius: 11px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .statsGrid {
@@ -245,7 +398,7 @@
 .statItem {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .statLabel {
@@ -254,18 +407,18 @@
 }
 
 .statValue {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .savedTag {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--success);
   background: var(--success-soft);
-  padding: 5px 8px;
-  border-radius: 7px;
+  padding: 4px 8px;
+  border-radius: 6.5px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -285,12 +438,19 @@
     left: 0;
     top: 0;
     bottom: 0;
+    width: 268px !important;
+    padding: 16px 14px !important;
+    align-items: stretch !important;
     transform: translateX(-100%);
     box-shadow: var(--shadow-lg);
   }
 
   .sidebarOpen {
     transform: translateX(0);
+  }
+
+  .desktopCollapseBtn {
+    display: none;
   }
 
   .mobileClose {
@@ -301,7 +461,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(3px);
     z-index: 55;
   }

@@ -88,6 +88,7 @@ export function applyMetadataOverlay(
     height: patch.height ?? image.height,
     originalSize: patch.originalSize ?? image.originalSize,
     createdAt: patch.createdAt ?? image.createdAt,
+    downloadUrl: patch.downloadUrl ?? image.downloadUrl,
   };
 }
 

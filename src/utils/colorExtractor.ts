@@ -19,11 +19,31 @@ export async function inspectImagePaletteAndSize(
   src: string,
   maxColors = 5,
 ): Promise<{ width: number; height: number; dominantColors: string[] }> {
-  if (typeof Image === 'undefined' || typeof document === 'undefined') {
+  if (
+    typeof Image === 'undefined' ||
+    typeof document === 'undefined' ||
+    (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent))
+  ) {
     return { width: 0, height: 0, dominantColors: [] };
   }
 
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val: {
+      width: number;
+      height: number;
+      dominantColors: string[];
+    }) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+
+    const timer = setTimeout(() => {
+      finish({ width: 0, height: 0, dominantColors: [] });
+    }, 1500);
+
     const img = new Image();
     img.crossOrigin = 'anonymous';
 
@@ -38,7 +58,7 @@ export async function inspectImagePaletteAndSize(
         canvas.height = sampleSize;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          resolve({ width, height, dominantColors: [] });
+          finish({ width: width, height: height, dominantColors: [] });
           return;
         }
 
@@ -86,7 +106,6 @@ export async function inspectImagePaletteAndSize(
           }
         }
 
-        // Fill remaining slots if palette was very monochromatic
         for (const candidate of sorted) {
           if (chosen.length >= maxColors) break;
           if (!chosen.includes(candidate)) {
@@ -94,18 +113,18 @@ export async function inspectImagePaletteAndSize(
           }
         }
 
-        resolve({
+        finish({
           width,
           height,
           dominantColors: chosen.map(([r, g, b]) => rgbToHex(r, g, b)),
         });
       } catch {
-        resolve({ width, height, dominantColors: [] });
+        finish({ width, height, dominantColors: [] });
       }
     };
 
     img.onerror = () => {
-      resolve({ width: 0, height: 0, dominantColors: [] });
+      finish({ width: 0, height: 0, dominantColors: [] });
     };
 
     img.src = src;

@@ -20,6 +20,8 @@ export interface GalleryImage {
   repo: string;
   branch: string;
   previewUrl?: string;
+  downloadUrl?: string;
+  isPrivateRepo?: boolean;
   commitUrl?: string;
   dominantColors?: string[];
   tags: string[];
@@ -46,6 +48,7 @@ export interface UploadTask {
   height?: number;
   status: UploadTaskStatus;
   progress: number;
+  stageLabel?: string;
   error?: string;
   resultImageId?: string;
   createdAt: number;
@@ -60,4 +63,5 @@ export interface GalleryMetadataPatch {
   height?: number;
   originalSize?: number;
   createdAt?: string;
+  downloadUrl?: string;
 }

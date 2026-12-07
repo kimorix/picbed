@@ -42,17 +42,17 @@ export function ThemePickerPopover() {
         className={styles.triggerBtn}
         onClick={() => setOpen((v) => !v)}
         aria-label="切换外观主题与强调色"
-        title="切换画廊空间底色与主题强调色"
+        title="点击切换空间底色与按钮主题色"
       >
-        <Palette size={14} />
-        <span>{currentSurface.label}</span>
-        <span className={styles.dualDot}>
+        <Palette size={14} style={{ color: 'var(--accent-text)' }} />
+        <span>主题配色</span>
+        <span className={styles.colorCluster}>
           <span
-            className={styles.surfaceDot}
+            className={styles.miniDot}
             style={{ backgroundColor: currentSurface.canvasHex }}
           />
           <span
-            className={styles.accentDot}
+            className={styles.miniDot}
             style={{ backgroundColor: currentAccent.swatchHex }}
           />
         </span>
@@ -61,7 +61,7 @@ export function ThemePickerPopover() {
       {open && (
         <div className={styles.popover} role="dialog" aria-label="外观与主题配色选择">
           <div>
-            <div className={styles.groupLabel}>空间底色质感（5 套高阶主题）</div>
+            <div className={styles.groupLabel}>1. 界面背景底色（5 套画廊质感）</div>
             <div className={styles.themeList}>
               {SURFACE_THEME_OPTIONS.map((opt) => (
                 <button
@@ -124,7 +124,7 @@ export function ThemePickerPopover() {
           </div>
 
           <div>
-            <div className={styles.groupLabel}>主题强调色（6 种克制奢感色）</div>
+            <div className={styles.groupLabel}>2. 按钮与高亮主题色（6 种配色）</div>
             <div className={styles.accentGrid}>
               {ACCENT_COLOR_OPTIONS.map((acc) => (
                 <button

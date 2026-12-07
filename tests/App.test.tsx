@@ -1,17 +1,26 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from '@/App';
+import { useConfigStore } from '@/stores/useConfigStore';
 import { useUploadStore } from '@/stores/useUploadStore';
 
 describe('PrismHub App full interactive workflow', () => {
-  it('renders showcase gallery, switches view modes, searches, opens inspector, lightbox & settings', async () => {
+  it('renders showcase gallery, collapses sidebar, switches themes, opens inspector, lightbox & settings', async () => {
     render(<App />);
 
-    // Brand & initial showcase gallery items (defaults to Alabaster pure white + Monochrome)
+    // Brand & initial showcase gallery items
     expect(screen.getByText('PrismHub 星图床')).toBeInTheDocument();
     expect(document.documentElement.dataset.theme).toBe('alabaster');
     expect(document.documentElement.dataset.accent).toBe('monochrome');
     expect(screen.getByText('aurora-nebula-4k.svg')).toBeInTheDocument();
+
+    // Collapse & expand left sidebar
+    fireEvent.click(screen.getByLabelText('收起侧边栏'));
+    expect(useConfigStore.getState().sidebarCollapsed).toBe(true);
+    expect(screen.queryByText('PrismHub 星图床')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('展开侧边栏'));
+    expect(useConfigStore.getState().sidebarCollapsed).toBe(false);
+    expect(screen.getByText('PrismHub 星图床')).toBeInTheDocument();
 
     // Open Theme & Accent Palette Popover and switch surface + accent
     fireEvent.click(screen.getByLabelText('切换外观主题与强调色'));
@@ -39,7 +48,7 @@ describe('PrismHub App full interactive workflow', () => {
     expect(screen.getByText('prism-crystal-badge.svg')).toBeInTheDocument();
     expect(screen.queryByText('aurora-nebula-4k.svg')).not.toBeInTheDocument();
 
-    // Click card to open Inspector Drawer & add tag
+    // Click card title button to open Inspector Drawer & add tag
     fireEvent.click(screen.getByText('prism-crystal-badge.svg'));
     expect(screen.getByText('多格式加速外链一键复制')).toBeInTheDocument();
 
@@ -79,7 +88,7 @@ describe('PrismHub App full interactive workflow', () => {
     fireEvent.click(screen.getByLabelText('关闭设置窗口'));
   });
 
-  it('processes and uploads new image files through the upload queue', async () => {
+  it('processes and uploads new image files with visible progress bars', async () => {
     render(<App />);
 
     const svgFile = new File(
@@ -96,6 +105,9 @@ describe('PrismHub App full interactive workflow', () => {
       expect(
         screen.getAllByText(/unit-test-badge\.svg/).length,
       ).toBeGreaterThan(0);
+      const progressBars = screen.getAllByRole('progressbar');
+      expect(progressBars.length).toBeGreaterThan(0);
+      expect(progressBars[0]).toHaveAttribute('aria-valuenow', '100');
     });
   });
 });

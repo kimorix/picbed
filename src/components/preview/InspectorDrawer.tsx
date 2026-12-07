@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { LINK_FORMAT_OPTIONS } from '@/constants/cdnPresets';
 import { useResolvedImageSrc } from '@/hooks/useResolvedImageSrc';
+import { fetchSignedDownloadUrl } from '@/services/githubApi';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { useGalleryStore } from '@/stores/useGalleryStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -29,6 +30,7 @@ export function InspectorDrawer({ images }: { images: GalleryImage[] }) {
   const removeTag = useGalleryStore((s) => s.removeTag);
   const updateNote = useGalleryStore((s) => s.updateNote);
   const deleteImages = useGalleryStore((s) => s.deleteImages);
+  const enrichImageMetadata = useGalleryStore((s) => s.enrichImageMetadata);
 
   const cdnProvider = useConfigStore((s) => s.cdnProvider);
   const customCdnTemplate = useConfigStore((s) => s.customCdnTemplate);
@@ -47,6 +49,24 @@ export function InspectorDrawer({ images }: { images: GalleryImage[] }) {
   useEffect(() => {
     setNoteDraft(image?.note || '');
     setConfirmDelete(false);
+
+    // Proactively resolve signed download_url for Private Repo images when Inspector opens
+    const activeProfile = getActiveProfile();
+    if (
+      image &&
+      image.source === 'github' &&
+      (activeProfile?.isPrivate || image.isPrivateRepo) &&
+      !image.downloadUrl &&
+      activeProfile
+    ) {
+      fetchSignedDownloadUrl(activeProfile, image.path)
+        .then((signed) => {
+          if (signed) {
+            enrichImageMetadata(image.id, { downloadUrl: signed });
+          }
+        })
+        .catch(() => {});
+    }
   }, [image?.id, image?.note]);
 
   if (!image) return null;

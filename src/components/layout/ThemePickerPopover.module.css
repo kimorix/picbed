@@ -7,15 +7,16 @@
   align-items: center;
   gap: 7px;
   height: 34px;
-  padding: 0 11px;
+  padding: 0 12px;
   border-radius: 9px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 12.5px;
   font-weight: 500;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .triggerBtn:hover {
@@ -23,40 +24,33 @@
   border-color: var(--border-strong);
 }
 
-.dualDot {
+.colorCluster {
   display: inline-flex;
   align-items: center;
+  gap: 3px;
 }
 
-.surfaceDot {
-  width: 13px;
-  height: 13px;
+.miniDot {
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   border: 1px solid rgba(128, 128, 128, 0.35);
-}
-
-.accentDot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  margin-left: -4px;
-  border: 1.5px solid var(--bg-surface);
 }
 
 .popover {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 316px;
-  padding: 15px;
-  border-radius: 15px;
+  width: 332px;
+  padding: 16px;
+  border-radius: 16px;
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-lg);
-  z-index: 200;
+  z-index: 260;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
   animation: popIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -75,8 +69,7 @@
   font-size: 11.5px;
   font-weight: 600;
   color: var(--text-muted);
-  margin-bottom: 7px;
-  letter-spacing: 0.02em;
+  margin-bottom: 8px;
 }
 
 .themeList {
@@ -109,10 +102,10 @@
 }
 
 .themePreviewCard {
-  width: 32px;
+  width: 34px;
   height: 24px;
   border-radius: 6px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid rgba(128, 128, 128, 0.28);
   display: flex;
   overflow: hidden;
   flex-shrink: 0;
@@ -128,7 +121,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 31px;
+  height: 32px;
   padding: 0 9px;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
@@ -152,8 +145,8 @@
 }
 
 .swatchCircle {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   flex-shrink: 0;
 }

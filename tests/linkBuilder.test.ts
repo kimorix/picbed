@@ -47,6 +47,19 @@ describe('multi-CDN URL & Markdown/HTML link builder', () => {
     );
   });
 
+  it('prefers signed GitHub downloadUrl for private repository images so browsers can open them directly', () => {
+    const privateImg = {
+      ...sample,
+      isPrivateRepo: true,
+      downloadUrl:
+        'https://raw.githubusercontent.com/camellia/picbed-repo/main/blog/2026/aurora-banner.webp?token=GHSAT0123456',
+    };
+    expect(buildCdnUrl(privateImg, 'jsdelivr')).toBe(privateImg.downloadUrl);
+    expect(formatImageLink(privateImg, 'url', 'jsdelivr')).toBe(
+      privateImg.downloadUrl,
+    );
+  });
+
   it('joins batch links newline-separated', () => {
     const batch = formatBatchLinks(
       [sample, { ...sample, name: 'second.png', path: 'second.png' }],

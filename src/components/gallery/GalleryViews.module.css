@@ -1,8 +1,28 @@
-.filterBar {
+.galleryHeaderWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.privateNotice {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--warning-soft);
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  color: var(--text-primary);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -16,7 +36,7 @@
 .filterRight {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 
@@ -30,13 +50,13 @@
 .filterPill {
   height: 29px;
   padding: 0 11px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition: all 0.14s ease;
 }
 
 .filterPill:hover {
@@ -45,61 +65,34 @@
 }
 
 .filterPillActive {
-  background: var(--accent-soft);
-  border-color: var(--border-accent);
-  color: var(--accent-text);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
   font-weight: 600;
-}
-
-/* Masonry & Grid Layouts */
-.masonryGrid {
-  column-count: 4;
-  column-gap: 18px;
-}
-
-@media (max-width: 1440px) {
-  .masonryGrid {
-    column-count: 3;
-  }
-}
-
-@media (max-width: 1024px) {
-  .masonryGrid {
-    column-count: 2;
-  }
-}
-
-@media (max-width: 600px) {
-  .masonryGrid {
-    column-count: 1;
-  }
-}
-
-.masonryItem {
-  break-inside: avoid;
-  margin-bottom: 18px;
 }
 
 .uniformGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
   gap: 18px;
 }
 
-/* Image Card */
+/* Studio Image Card */
 .card {
   position: relative;
-  border-radius: 15px;
+  border-radius: 14px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.2s ease, box-shadow 0.2s ease;
-  cursor: pointer;
+  display: flex;
+  flex-direction: column;
 }
 
 .card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-md);
 }
@@ -116,10 +109,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: zoom-in;
 }
 
 .thumbUniform {
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 16 / 10.5;
 }
 
 .cardImg {
@@ -139,14 +133,14 @@
 }
 
 .card:hover .cardImg {
-  transform: scale(1.035);
+  transform: scale(1.028);
 }
 
 .topBadges {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
+  top: 9px;
+  left: 9px;
+  right: 9px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -157,18 +151,18 @@
 .selectBox,
 .favBtn {
   pointer-events: auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(15, 23, 42, 0.62);
+  width: 27px;
+  height: 27px;
+  border-radius: 7.5px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 18, 24, 0.58);
   backdrop-filter: blur(8px);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.16s ease, transform 0.16s ease, background 0.16s ease;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
 }
 
 .card:hover .selectBox,
@@ -190,73 +184,24 @@
 }
 
 .extTag {
-  padding: 2px 7px;
+  padding: 2.5px 7px;
   border-radius: 6px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: rgba(15, 23, 42, 0.66);
+  background: rgba(15, 18, 24, 0.62);
   color: #f8fafc;
   backdrop-filter: blur(6px);
 }
 
-.hoverOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(9, 11, 17, 0.86) 0%,
-    rgba(9, 11, 17, 0.24) 48%,
-    transparent 100%
-  );
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 11px;
-  gap: 6px;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-  z-index: 2;
-}
-
-.card:hover .hoverOverlay {
-  opacity: 1;
-}
-
-.quickCopyRow {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.quickBtn {
-  height: 27px;
-  padding: 0 9px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(10px);
-  color: #ffffff;
-  font-size: 11.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: background 0.15s ease;
-}
-
-.quickBtn:hover {
-  background: var(--accent-primary);
-  border-color: var(--accent-primary);
-}
-
 .cardFooter {
-  padding: 11px 13px 12px;
+  padding: 10px 12px 11px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
 }
 
 .cardNameRow {
@@ -266,13 +211,23 @@
   gap: 8px;
 }
 
-.cardTitle {
-  font-size: 13px;
+.cardTitleBtn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardTitleBtn:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
 }
 
 .paletteDots {
@@ -283,18 +238,65 @@
 }
 
 .colorDot {
-  width: 9px;
-  height: 9px;
+  width: 8.5px;
+  height: 8.5px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(128, 128, 128, 0.3);
 }
 
-.cardSubRow {
+.cardBottomBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  gap: 6px;
+}
+
+.cardMetaText {
+  font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardActionStrip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.miniActionBtn {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle-tint);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  transition: all 0.14s ease;
+}
+
+.miniActionBtn:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.miniActionCopied {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.miniActionDanger {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 /* Showcase Exhibition Mode */
@@ -306,13 +308,13 @@
 
 .showcaseStage {
   position: relative;
-  border-radius: 20px;
+  border-radius: 18px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 330px;
-  min-height: 500px;
+  min-height: 480px;
   box-shadow: var(--shadow-md);
 }
 
@@ -328,7 +330,7 @@
   align-items: center;
   justify-content: center;
   padding: 28px;
-  min-height: 380px;
+  min-height: 360px;
   overflow: hidden;
 }
 
@@ -338,7 +340,7 @@
   height: 65%;
   border-radius: 50%;
   filter: blur(90px);
-  opacity: 0.28;
+  opacity: 0.22;
   pointer-events: none;
 }
 
@@ -346,8 +348,8 @@
   position: relative;
   z-index: 1;
   max-width: 100%;
-  max-height: 460px;
-  border-radius: 12px;
+  max-height: 440px;
+  border-radius: 10px;
   box-shadow: var(--shadow-lg);
   object-fit: contain;
 }
@@ -390,8 +392,8 @@
 .filmThumbBtn {
   flex-shrink: 0;
   width: 96px;
-  height: 66px;
-  border-radius: 10px;
+  height: 64px;
+  border-radius: 9px;
   overflow: hidden;
   border: 2px solid transparent;
   padding: 0;
@@ -401,7 +403,7 @@
 }
 
 .filmThumbBtn:hover {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .filmThumbActive {
@@ -412,7 +414,7 @@
 
 /* List Table View */
 .tableWrap {
-  border-radius: 15px;
+  border-radius: 14px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   overflow-x: auto;
@@ -465,9 +467,9 @@
   z-index: 80;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: 16px;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 14px;
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-lg);
@@ -476,8 +478,8 @@
 }
 
 .emptyState {
-  padding: 68px 24px;
-  border-radius: 18px;
+  padding: 64px 24px;
+  border-radius: 16px;
   border: 1px dashed var(--border-strong);
   background: var(--bg-surface);
   display: flex;

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { GalleryImage } from '@/types';
+import { useConfigStore } from '@/stores/useConfigStore';
 import { useGalleryStore } from '@/stores/useGalleryStore';
 
 export function useKeyboardShortcuts(visibleImages: GalleryImage[]): void {
@@ -51,6 +52,12 @@ export function useKeyboardShortcuts(visibleImages: GalleryImage[]): void {
             return;
           }
         }
+      }
+
+      if (!isEditing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        useConfigStore.getState().toggleSidebarCollapsed();
+        return;
       }
 
       if (!isEditing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {

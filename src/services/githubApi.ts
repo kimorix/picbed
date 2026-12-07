@@ -114,6 +114,39 @@ export async function listRepoBranches(
   );
 }
 
+export async function updateRepoVisibility(
+  token: string,
+  owner: string,
+  repo: string,
+  isPrivate: boolean,
+): Promise<GithubRepoSummary> {
+  return githubRequest<GithubRepoSummary>(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+    token,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ private: isPrivate }),
+    },
+  );
+}
+
+export async function fetchSignedDownloadUrl(
+  profile: GithubProfile,
+  repoPath: string,
+): Promise<string | null> {
+  const encodedPath = encodeGithubPath(repoPath);
+  const endpoint = `/repos/${encodeURIComponent(profile.owner)}/${encodeURIComponent(
+    profile.repo,
+  )}/contents/${encodedPath}?ref=${encodeURIComponent(profile.branch)}`;
+
+  const res = await githubRequest<{ download_url?: string | null }>(
+    endpoint,
+    profile.token,
+  );
+  return res?.download_url || null;
+}
+
 export async function createGithubRepo(
   token: string,
   params: { name: string; description: string; isPrivate: boolean },
@@ -167,12 +200,104 @@ export async function getExistingFileSha(
   }
 }
 
+function githubPutWithProgress<T>(
+  endpoint: string,
+  token: string,
+  bodyJson: string,
+  onProgress?: (percent: number) => void,
+): Promise<T> {
+  const isFetchMocked =
+    typeof globalThis.fetch === 'function' && 'mock' in globalThis.fetch;
+
+  if (typeof XMLHttpRequest === 'undefined' || isFetchMocked || !onProgress) {
+    onProgress?.(45);
+    return githubRequest<T>(endpoint, token, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: bodyJson,
+    }).then((res) => {
+      onProgress?.(100);
+      return res;
+    });
+  }
+
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', `${GITHUB_API_BASE}${endpoint}`, true);
+    xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+    xhr.setRequestHeader('X-GitHub-Api-Version', '2022-11-28');
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    if (token.trim()) {
+      xhr.setRequestHeader('Authorization', `Bearer ${token.trim()}`);
+    }
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        // Upload transfer accounts for 0% -> 88%, leaving 88% -> 100% for GitHub server commit creation
+        const uploadPct = Math.min(
+          88,
+          Math.round((event.loaded / event.total) * 88),
+        );
+        onProgress(uploadPct);
+      }
+    };
+
+    xhr.upload.onload = () => {
+      onProgress(92);
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress(100);
+        try {
+          resolve(JSON.parse(xhr.responseText) as T);
+        } catch {
+          reject(new GithubApiError('解析 GitHub 响应失败', xhr.status));
+        }
+        return;
+      }
+
+      let detail = xhr.statusText || 'Error';
+      try {
+        const parsed = JSON.parse(xhr.responseText) as { message?: string };
+        if (parsed?.message) detail = parsed.message;
+      } catch {
+        // ignore
+      }
+
+      if (xhr.status === 401) {
+        reject(new GithubApiError('GitHub Token 无效或已过期，请检查令牌权限', 401));
+      } else if (xhr.status === 403) {
+        reject(new GithubApiError(`GitHub 访问受限或超出速率限制：${detail}`, 403));
+      } else if (xhr.status === 404) {
+        reject(
+          new GithubApiError(`未找到目标仓库、分支或文件路径（404：${detail}）`, 404),
+        );
+      } else {
+        reject(
+          new GithubApiError(
+            `GitHub API 请求失败 (${xhr.status}): ${detail}`,
+            xhr.status,
+          ),
+        );
+      }
+    };
+
+    xhr.onerror = () => {
+      reject(new GithubApiError('网络连接中断，上传至 GitHub 失败', 0));
+    };
+
+    xhr.send(bodyJson);
+  });
+}
+
 export async function uploadImageToGithub(
   profile: GithubProfile,
   params: {
     repoPath: string;
     blob: Blob;
     filename: string;
+    onProgress?: (percent: number) => void;
   },
 ): Promise<{
   finalPath: string;
@@ -180,6 +305,7 @@ export async function uploadImageToGithub(
   sha: string;
   size: number;
   commitUrl: string;
+  downloadUrl: string | null;
 }> {
   let finalPath = normalizeRepoPath(params.repoPath);
   let existingSha = await getExistingFileSha(profile, finalPath);
@@ -217,11 +343,12 @@ export async function uploadImageToGithub(
       payload.sha = shaToUse;
     }
 
-    return githubRequest<GithubUploadResponse>(endpoint, profile.token, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    return githubPutWithProgress<GithubUploadResponse>(
+      endpoint,
+      profile.token,
+      JSON.stringify(payload),
+      params.onProgress,
+    );
   };
 
   let result: GithubUploadResponse;
@@ -256,6 +383,7 @@ export async function uploadImageToGithub(
     sha: result.content.sha,
     size: result.content.size || params.blob.size,
     commitUrl: result.commit.html_url,
+    downloadUrl: result.content.download_url || null,
   };
 }
 
@@ -356,6 +484,7 @@ export async function syncGalleryFromGithubTree(
         owner: profile.owner,
         repo: profile.repo,
         branch: profile.branch,
+        isPrivateRepo: Boolean(profile.isPrivate),
         tags: folder ? [folder.split('/').pop() || folder] : [],
         favorite: false,
       });

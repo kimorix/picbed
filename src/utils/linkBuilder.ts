@@ -6,13 +6,22 @@ import { stripExtension } from './formatters';
 export type LinkableImage = Pick<
   GalleryImage,
   'name' | 'owner' | 'repo' | 'branch' | 'path'
->;
+> & {
+  downloadUrl?: string;
+  isPrivateRepo?: boolean;
+};
 
 export function buildCdnUrl(
   image: LinkableImage,
   cdnId: CdnProviderId,
   customTemplate?: string,
 ): string {
+  // Private GitHub repos cannot be accessed via public jsDelivr/Raw without a token;
+  // use GitHub's signed temporary download_url (?token=...) when available so browsers can open it directly.
+  if (image.isPrivateRepo && image.downloadUrl) {
+    return image.downloadUrl;
+  }
+
   const preset = CDN_PRESETS.find((item) => item.id === cdnId) || CDN_PRESETS[0];
   const rawTemplate =
     cdnId === 'custom' && customTemplate?.trim()

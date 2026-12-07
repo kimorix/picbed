@@ -12,9 +12,18 @@ export interface ProcessedImageResult {
 
 function loadHtmlImage(blobUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error('图像解码超时'));
+    }, 5000);
     const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('无法解码图像文件'));
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error('无法解码图像文件'));
+    };
     img.src = blobUrl;
   });
 }

@@ -15,11 +15,11 @@ body,
   width: 100%;
   background: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.22s ease, color 0.22s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button,
@@ -50,7 +50,7 @@ button {
 }
 
 .backdrop-dark {
-  background: #141417;
+  background: #121316;
 }
 
 .backdrop-light {
@@ -97,6 +97,15 @@ button {
   }
 }
 
+@keyframes progressShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 .spin-icon {
   animation: spin 1s linear infinite;
 }
@@ -123,29 +132,38 @@ button {
 .app-scroll-body {
   flex: 1;
   overflow-y: auto;
-  padding: 22px 28px 100px;
+  overflow-x: hidden;
+  padding: 20px 26px 104px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
-/* Buttons & Controls */
+/* CRITICAL: Never allow top-level sections inside flex scroll container to shrink/clip */
+.app-scroll-body > * {
+  flex-shrink: 0;
+}
+
+/* Refined Button System */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
+  line-height: 1;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
-  transition: all 0.16s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
   white-space: nowrap;
+  user-select: none;
 }
 
 .btn:hover:not(:disabled) {
@@ -153,8 +171,12 @@ button {
   border-color: var(--border-strong);
 }
 
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 .btn:disabled {
-  opacity: 0.48;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -168,7 +190,6 @@ button {
 
 .btn-primary:hover:not(:disabled) {
   opacity: 0.9;
-  transform: translateY(-0.5px);
   background: var(--btn-primary-bg);
   border-color: var(--btn-primary-bg);
 }
@@ -177,12 +198,32 @@ button {
   background: var(--accent-soft);
   border-color: var(--border-accent);
   color: var(--accent-text);
+  font-weight: 600;
   box-shadow: none;
+}
+
+.btn-soft:hover:not(:disabled) {
+  background: var(--accent-soft);
+  filter: brightness(0.97);
+  border-color: var(--accent-primary);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-surface-hover);
+  border-color: transparent;
+  color: var(--text-primary);
 }
 
 .btn-danger {
   background: var(--danger-soft);
-  border-color: rgba(190, 18, 60, 0.25);
+  border-color: rgba(190, 18, 60, 0.22);
   color: var(--danger);
   box-shadow: none;
 }
@@ -198,19 +239,27 @@ button {
   height: 34px;
   padding: 0;
   border-radius: 9px;
+  flex-shrink: 0;
 }
 
 .btn-sm {
-  height: 29px;
+  height: 28px;
   padding: 0 10px;
   font-size: 12px;
   border-radius: 7.5px;
+  gap: 5px;
 }
 
-.input-field,
-.select-field {
+.btn-icon.btn-sm {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+/* Custom Inputs & Custom Chevron Selects */
+.input-field {
   width: 100%;
-  height: 36px;
+  height: 35px;
   padding: 0 12px;
   border-radius: 9px;
   border: 1px solid var(--border-subtle);
@@ -218,14 +267,131 @@ button {
   color: var(--text-primary);
   font-size: 13px;
   outline: none;
-  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.select-field {
+  width: 100%;
+  height: 35px;
+  padding: 0 30px 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23788292' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 13px 13px;
+  appearance: none;
+  -webkit-appearance: none;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.select-field:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-hover);
 }
 
 .input-field:focus,
 .select-field:focus {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
   border-color: var(--accent-primary);
   box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Custom Modern Toggle Switch */
+.ui-switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.ui-switch-label:hover {
+  color: var(--text-primary);
+}
+
+.ui-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ui-switch-track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: background-color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.ui-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ui-switch-input:checked + .ui-switch-track {
+  background: var(--btn-primary-bg);
+}
+
+[data-theme='obsidian'][data-accent='monochrome']
+  .ui-switch-input:checked
+  + .ui-switch-track
+  .ui-switch-thumb {
+  background: #111113;
+}
+
+.ui-switch-input:checked + .ui-switch-track .ui-switch-thumb {
+  transform: translateX(14px);
+}
+
+/* Custom Range Slider */
+.ui-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  outline: none;
+  cursor: pointer;
+}
+
+.ui-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 2.5px solid var(--btn-primary-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.ui-range::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
 }
 
 /* Segmented Control */
@@ -235,13 +401,14 @@ button {
   background: var(--bg-input);
   border: 1px solid var(--border-subtle);
   border-radius: 9px;
-  padding: 3px;
+  padding: 2.5px;
   gap: 2px;
 }
 
 .segmented-item {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   height: 27px;
   padding: 0 10px;
@@ -251,7 +418,8 @@ button {
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
-  transition: all 0.15s ease;
+  white-space: nowrap;
+  transition: all 0.14s ease;
 }
 
 .segmented-item:hover {
@@ -261,7 +429,8 @@ button {
 .segmented-item.active {
   background: var(--bg-elevated);
   color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 /* Full Window Drag Overlay */
@@ -271,7 +440,7 @@ button {
   z-index: 900;
   border-radius: 20px;
   border: 2px dashed var(--accent-primary);
-  background: rgba(20, 21, 24, 0.78);
+  background: rgba(20, 21, 24, 0.8);
   backdrop-filter: blur(14px);
   display: flex;
   flex-direction: column;

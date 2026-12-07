@@ -41,7 +41,7 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 
 export const useUploadStore = create<UploadStoreState>((set, get) => ({
   tasks: [],
-  isWorkbenchExpanded: false,
+  isWorkbenchExpanded: true,
   isRunningQueue: false,
 
   setWorkbenchExpanded: (isWorkbenchExpanded) => set({ isWorkbenchExpanded }),
@@ -67,7 +67,9 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
     const baseDir = activeProfile ? activeProfile.baseDir : '';
 
     const resolvedDir =
-      overrideFolder !== undefined && overrideFolder !== 'ALL' && overrideFolder !== 'FAVORITES'
+      overrideFolder !== undefined &&
+      overrideFolder !== 'ALL' &&
+      overrideFolder !== 'FAVORITES'
         ? normalizeRepoPath(overrideFolder)
         : resolveDirectoryTemplate(baseDir, pipeline.targetSubDir);
 
@@ -104,6 +106,7 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
         originalSize: file.size,
         status: 'queued',
         progress: 0,
+        stageLabel: '等待处理',
         createdAt: Date.now(),
       };
     });
@@ -126,9 +129,17 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
 
   startUploadQueue: async () => {
     if (get().isRunningQueue) return;
-    set({ isRunningQueue: true });
+    set({ isRunningQueue: true, isWorkbenchExpanded: true });
 
     const completedImages: GalleryImage[] = [];
+
+    const updateTask = (taskId: string, patch: Partial<UploadTask>) => {
+      set((state) => ({
+        tasks: state.tasks.map((t) =>
+          t.id === taskId ? { ...t, ...patch } : t,
+        ),
+      }));
+    };
 
     try {
       while (true) {
@@ -139,13 +150,12 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
         const activeProfile = configState.getActiveProfile();
         const { pipeline } = configState;
 
-        set((state) => ({
-          tasks: state.tasks.map((t) =>
-            t.id === nextTask.id
-              ? { ...t, status: 'processing', progress: 25, error: undefined }
-              : t,
-          ),
-        }));
+        updateTask(nextTask.id, {
+          status: 'processing',
+          progress: 14,
+          stageLabel: '正在本地转码压缩...',
+          error: undefined,
+        });
 
         try {
           const processed = await processImageBeforeUpload(
@@ -159,29 +169,39 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
           const width = processed.width || paletteInfo.width || undefined;
           const height = processed.height || paletteInfo.height || undefined;
 
-          set((state) => ({
-            tasks: state.tasks.map((t) =>
-              t.id === nextTask.id
-                ? {
-                    ...t,
-                    status: 'uploading',
-                    progress: 65,
-                    processedSize: processed.blob.size,
-                    width,
-                    height,
-                  }
-                : t,
-            ),
-          }));
+          updateTask(nextTask.id, {
+            status: 'uploading',
+            progress: 26,
+            processedSize: processed.blob.size,
+            width,
+            height,
+            stageLabel: activeProfile
+              ? '正在连接 GitHub 仓库...'
+              : '正在写入本地画廊...',
+          });
 
           let createdImage: GalleryImage;
 
           if (activeProfile) {
-            // Serialized commit to GitHub REST API prevents 409 branch HEAD conflicts
             const ghResult = await uploadImageToGithub(activeProfile, {
               repoPath: nextTask.targetPath,
               blob: processed.blob,
               filename: nextTask.targetName,
+              onProgress: (netPercent) => {
+                // Map network 0..100 into overall task progress 28..98
+                const mapped = Math.min(
+                  98,
+                  Math.max(28, Math.round(28 + netPercent * 0.7)),
+                );
+                updateTask(nextTask.id, {
+                  status: 'uploading',
+                  progress: mapped,
+                  stageLabel:
+                    netPercent >= 90
+                      ? '正在提交 Git Commit...'
+                      : `正在上传至 GitHub (${mapped}%)`,
+                });
+              },
             });
 
             createdImage = {
@@ -201,6 +221,8 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
               owner: activeProfile.owner,
               repo: activeProfile.repo,
               branch: activeProfile.branch,
+              isPrivateRepo: Boolean(activeProfile.isPrivate),
+              downloadUrl: ghResult.downloadUrl || undefined,
               previewUrl: nextTask.previewUrl,
               commitUrl: ghResult.commitUrl,
               dominantColors: paletteInfo.dominantColors,
@@ -210,7 +232,12 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
               favorite: false,
             };
           } else {
-            // Demo Sandbox Mode: persist compact preview as Data URL (if <= 1.8MB) or Object URL
+            updateTask(nextTask.id, {
+              status: 'uploading',
+              progress: 68,
+              stageLabel: '正在生成预览资产...',
+            });
+
             const previewUrl =
               processed.blob.size <= 1_800_000
                 ? await blobToDataUrl(processed.blob)
@@ -245,29 +272,22 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
           useGalleryStore.getState().prependUploadedImage(createdImage);
           completedImages.push(createdImage);
 
-          set((state) => ({
-            tasks: state.tasks.map((t) =>
-              t.id === nextTask.id
-                ? {
-                    ...t,
-                    status: 'success',
-                    progress: 100,
-                    targetPath: createdImage.path,
-                    targetName: createdImage.name,
-                    resultImageId: createdImage.id,
-                  }
-                : t,
-            ),
-          }));
+          updateTask(nextTask.id, {
+            status: 'success',
+            progress: 100,
+            stageLabel: '上传成功',
+            targetPath: createdImage.path,
+            targetName: createdImage.name,
+            resultImageId: createdImage.id,
+          });
         } catch (err) {
           const errMsg = err instanceof Error ? err.message : '上传失败';
-          set((state) => ({
-            tasks: state.tasks.map((t) =>
-              t.id === nextTask.id
-                ? { ...t, status: 'error', progress: 100, error: errMsg }
-                : t,
-            ),
-          }));
+          updateTask(nextTask.id, {
+            status: 'error',
+            progress: 100,
+            stageLabel: '上传失败',
+            error: errMsg,
+          });
           useToastStore.getState().pushToast({
             title: `${nextTask.file.name} 上传失败`,
             description: errMsg,
@@ -291,7 +311,7 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
             .join('\n');
           const copied = await copyTextToClipboard(links);
           useToastStore.getState().pushToast({
-            title: `成功上传 ${completedImages.length} 张图片${copied ? '，已自动复制链接' : ''}`,
+            title: `成功上传 ${completedImages.length} 张图片${copied ? '，已自动复制外链' : ''}`,
             description: cfg.getActiveProfile()
               ? `已推送至 GitHub 仓库 ${cfg.getActiveProfile()!.owner}/${cfg.getActiveProfile()!.repo}`
               : '已存入演示图库（连接 GitHub 仓库后可直传云端）',
@@ -313,7 +333,13 @@ export const useUploadStore = create<UploadStoreState>((set, get) => ({
     set((state) => ({
       tasks: state.tasks.map((t) =>
         t.status === 'error'
-          ? { ...t, status: 'queued', progress: 0, error: undefined }
+          ? {
+              ...t,
+              status: 'queued',
+              progress: 0,
+              stageLabel: '等待重试',
+              error: undefined,
+            }
           : t,
       ),
     }));

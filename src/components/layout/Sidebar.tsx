@@ -7,6 +7,8 @@ import {
   Github,
   Images,
   Lock,
+  PanelLeftClose,
+  PanelLeftOpen,
   RefreshCw,
   RotateCcw,
   Settings2,
@@ -15,6 +17,7 @@ import {
   Unlock,
   X,
 } from 'lucide-react';
+import { SURFACE_THEME_OPTIONS } from '@/constants/themePresets';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { applyMetadataOverlay, useGalleryStore } from '@/stores/useGalleryStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -40,6 +43,10 @@ export function Sidebar({
   const demoModeForced = useConfigStore((s) => s.demoModeForced);
   const restrictSyncToBaseDir = useConfigStore((s) => s.restrictSyncToBaseDir);
   const setActiveProfile = useConfigStore((s) => s.setActiveProfile);
+  const sidebarCollapsed = useConfigStore((s) => s.sidebarCollapsed);
+  const toggleSidebarCollapsed = useConfigStore((s) => s.toggleSidebarCollapsed);
+  const theme = useConfigStore((s) => s.theme);
+  const setTheme = useConfigStore((s) => s.setTheme);
 
   const metadataMap = useGalleryStore((s) => s.metadataMap);
   const activeFolder = useGalleryStore((s) => s.activeFolder);
@@ -74,7 +81,6 @@ export function Sidebar({
     return acc;
   }, 0);
 
-  // Build folder counts
   const folderCounts = new Map<string, number>();
   const baseFolderList = activeProfile ? remoteFolders : customFolders;
   for (const f of baseFolderList) {
@@ -120,6 +126,9 @@ export function Sidebar({
     });
   };
 
+  // Collapsed Desktop Mini Rail View
+  const isRail = sidebarCollapsed && !mobileOpen;
+
   return (
     <>
       {mobileOpen && (
@@ -130,251 +139,404 @@ export function Sidebar({
         />
       )}
       <aside
-        className={clsx(styles.sidebar, mobileOpen && styles.sidebarOpen)}
+        className={clsx(
+          styles.sidebar,
+          isRail && styles.sidebarCollapsed,
+          mobileOpen && styles.sidebarOpen,
+        )}
         aria-label="图床侧边导航栏"
       >
-        <div className={styles.brandRow}>
-          <div className={styles.brandLeft}>
-            <div className={styles.logoMark}>
-              <Sparkles size={19} />
+        {/* Header */}
+        <div className={clsx(styles.brandRow, isRail && styles.brandRowCollapsed)}>
+          {!isRail && (
+            <div className={styles.brandLeft}>
+              <div className={styles.logoMark}>
+                <Sparkles size={17} />
+              </div>
+              <div>
+                <div className={styles.brandTitle}>PrismHub 星图床</div>
+                <div className={styles.brandSub}>GitHub 视觉资产台</div>
+              </div>
             </div>
-            <div>
-              <div className={styles.brandTitle}>PrismHub 星图床</div>
-              <div className={styles.brandSub}>GitHub 视觉资产工作台</div>
-            </div>
-          </div>
+          )}
+
           <button
             type="button"
-            className={clsx('btn btn-icon', styles.mobileClose)}
-            onClick={onCloseMobile}
-            aria-label="收起侧边栏"
+            className={clsx(styles.collapseBtn, styles.desktopCollapseBtn)}
+            onClick={toggleSidebarCollapsed}
+            title={isRail ? '展开侧边栏 (⌘B)' : '收起侧边栏 (⌘B)'}
+            aria-label={isRail ? '展开侧边栏' : '收起侧边栏'}
           >
-            <X size={16} />
+            {isRail ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={17} />}
+          </button>
+
+          <button
+            type="button"
+            className={clsx('btn btn-icon btn-sm', styles.mobileClose)}
+            onClick={onCloseMobile}
+            aria-label="关闭移动端导航栏"
+          >
+            <X size={15} />
           </button>
         </div>
 
-        {/* Repository Connection Card */}
-        <div className={clsx(styles.repoCard, !activeProfile && styles.repoCardDemo)}>
-          <div className={styles.repoHeader}>
-            <span className={styles.statusDotWrap}>
-              <span className={activeProfile ? styles.dotOnline : styles.dotDemo} />
-              {activeProfile ? 'GitHub 云端直连' : '本地演示沙盒'}
-            </span>
-            {profiles.length > 0 && (
-              <select
-                aria-label="切换仓库配置"
-                className="select-field"
-                style={{ height: 26, width: 'auto', padding: '0 6px', fontSize: 11.5 }}
-                value={activeProfile ? activeProfile.id : '__DEMO__'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setActiveProfile(val === '__DEMO__' ? null : val);
-                }}
-              >
-                {profiles.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name || `${p.owner}/${p.repo}`}
-                  </option>
-                ))}
-                <option value="__DEMO__">演示展厅沙盒</option>
-              </select>
-            )}
-          </div>
+        {isRail ? (
+          /* Compact 68px Icon Rail */
+          <div className={styles.railList}>
+            <button
+              type="button"
+              className={clsx(
+                styles.railBtn,
+                activeFolder === 'ALL' && styles.railBtnActive,
+              )}
+              onClick={() => setActiveFolder('ALL')}
+              title={`全部图片资产 (${enrichedImages.length})`}
+              aria-label="全部图片资产"
+            >
+              <Images size={18} />
+            </button>
 
-          {activeProfile ? (
-            <>
-              <div className={styles.repoTitle} title={`${activeProfile.owner}/${activeProfile.repo}`}>
-                {activeProfile.owner} / {activeProfile.repo}
-              </div>
-              <div className={styles.repoMeta}>
-                <span className={styles.metaPill}>
-                  <GitBranch size={11} />
-                  {activeProfile.branch}
-                </span>
-                <span className={styles.metaPill}>
-                  {activeProfile.isPrivate ? <Lock size={11} /> : <Unlock size={11} />}
-                  {activeProfile.isPrivate ? '私有库' : '公开库'}
-                </span>
-                {activeProfile.baseDir && (
-                  <span className={styles.metaPill}>/{activeProfile.baseDir}</span>
+            <button
+              type="button"
+              className={clsx(
+                styles.railBtn,
+                activeFolder === 'FAVORITES' && styles.railBtnActive,
+              )}
+              onClick={() => setActiveFolder('FAVORITES')}
+              title={`星标精选收藏 (${favoriteCount})`}
+              aria-label="星标精选收藏"
+            >
+              <Star size={18} />
+            </button>
+
+            <div className={styles.railDivider} />
+
+            {sortedFolders.slice(0, 5).map(([folder, count]) => (
+              <button
+                key={folder}
+                type="button"
+                className={clsx(
+                  styles.railBtn,
+                  activeFolder === folder && styles.railBtnActive,
                 )}
-              </div>
-              <div className={styles.repoActions}>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  style={{ flex: 1 }}
-                  onClick={handleSync}
-                  disabled={isSyncing}
-                >
-                  <RefreshCw size={13} className={isSyncing ? 'spin-icon' : ''} />
-                  {isSyncing ? '同步中...' : '同步仓库'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={onOpenSettings}
-                  title="配置仓库与策略"
-                >
-                  <Settings2 size={13} />
-                  配置
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className={styles.repoTitle}>开箱即用 · 演示视觉图库</div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                当前可体验压缩上传、瀑布流与多格式外链。配置 GitHub 令牌后即可将图片永久托管至您的仓库。
-              </div>
-              <div className={styles.repoActions}>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  style={{ flex: 1 }}
-                  onClick={onOpenSettings}
-                >
-                  <Github size={13} />
-                  连接 GitHub 仓库
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => {
-                    resetDemoGallery();
-                    pushToast({ title: '已重置精选演示图库', variant: 'info' });
-                  }}
-                  title="恢复默认演示图片"
-                >
-                  <RotateCcw size={13} />
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+                onClick={() => setActiveFolder(folder)}
+                title={`目录：${folder} (${count})`}
+              >
+                <Folder size={17} />
+              </button>
+            ))}
 
-        {/* Collections & Folder Tree */}
-        <div className={styles.navScroll}>
-          <div className={styles.sectionGroup}>
-            <div className={styles.sectionHeader}>
-              <span>智能视图</span>
-            </div>
-            <button
-              type="button"
-              className={clsx(
-                styles.navItem,
-                activeFolder === 'ALL' && styles.navItemActive,
-              )}
-              onClick={() => {
-                setActiveFolder('ALL');
-                onCloseMobile();
-              }}
-            >
-              <span className={styles.navLabel}>
-                <Images size={16} />
-                <span>全部图片资产</span>
-              </span>
-              <span className={styles.countBadge}>{enrichedImages.length}</span>
-            </button>
+            <div style={{ flex: 1 }} />
 
-            <button
-              type="button"
-              className={clsx(
-                styles.navItem,
-                activeFolder === 'FAVORITES' && styles.navItemActive,
-              )}
-              onClick={() => {
-                setActiveFolder('FAVORITES');
-                onCloseMobile();
-              }}
-            >
-              <span className={styles.navLabel}>
-                <Star size={16} />
-                <span>星标精选收藏</span>
-              </span>
-              <span className={styles.countBadge}>{favoriteCount}</span>
-            </button>
-          </div>
-
-          <div className={styles.sectionGroup}>
-            <div className={styles.sectionHeader}>
-              <span>仓库目录结构</span>
+            {activeProfile && (
               <button
                 type="button"
-                className={styles.iconAction}
-                onClick={() => setAddingFolder((v) => !v)}
+                className={styles.railBtn}
+                onClick={() => void handleSync()}
+                disabled={isSyncing}
+                title="同步 GitHub 仓库"
               >
-                <FolderPlus size={13} />
-                新建
+                <RefreshCw size={17} className={isSyncing ? 'spin-icon' : ''} />
               </button>
-            </div>
-
-            {addingFolder && (
-              <form className={styles.newFolderForm} onSubmit={handleCreateFolder}>
-                <input
-                  type="text"
-                  className="input-field"
-                  style={{ height: 30, fontSize: 12 }}
-                  placeholder="如 blog/2026"
-                  value={newFolderInput}
-                  onChange={(e) => setNewFolderInput(e.target.value)}
-                  autoFocus
-                />
-                <button type="submit" className="btn btn-soft btn-sm">
-                  确定
-                </button>
-              </form>
             )}
 
-            {sortedFolders.length === 0 ? (
-              <div style={{ padding: '10px 10px', fontSize: 12, color: 'var(--text-muted)' }}>
-                暂无子目录，上传时将自动按规则创建目录
+            <button
+              type="button"
+              className={styles.railBtn}
+              onClick={onOpenSettings}
+              title="GitHub 仓库与策略配置"
+            >
+              <Settings2 size={17} />
+            </button>
+          </div>
+        ) : (
+          /* Full Expanded Sidebar */
+          <>
+            <div
+              className={clsx(
+                styles.repoCard,
+                !activeProfile && styles.repoCardDemo,
+              )}
+            >
+              <div className={styles.repoHeader}>
+                <span className={styles.statusDotWrap}>
+                  <span
+                    className={activeProfile ? styles.dotOnline : styles.dotDemo}
+                  />
+                  {activeProfile ? 'GitHub 已连接' : '演示沙盒模式'}
+                </span>
+                {activeProfile && (
+                  <span className={styles.visibilityBadge}>
+                    {activeProfile.isPrivate ? (
+                      <Lock size={10} />
+                    ) : (
+                      <Unlock size={10} />
+                    )}
+                    {activeProfile.isPrivate ? '私有库' : '公开库'}
+                  </span>
+                )}
               </div>
-            ) : (
-              sortedFolders.map(([folder, count]) => (
+
+              {profiles.length > 0 && (
+                <select
+                  aria-label="切换仓库配置"
+                  className="select-field"
+                  style={{ height: 31, fontSize: 12 }}
+                  value={activeProfile ? activeProfile.id : '__DEMO__'}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setActiveProfile(val === '__DEMO__' ? null : val);
+                  }}
+                >
+                  {profiles.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name || `${p.owner}/${p.repo}`}
+                    </option>
+                  ))}
+                  <option value="__DEMO__">本地演示图库</option>
+                </select>
+              )}
+
+              {activeProfile ? (
+                <>
+                  <div
+                    className={styles.repoTitle}
+                    title={`${activeProfile.owner}/${activeProfile.repo}`}
+                  >
+                    {activeProfile.owner} / {activeProfile.repo}
+                  </div>
+                  <div className={styles.repoMeta}>
+                    <span className={styles.metaPill}>
+                      <GitBranch size={11} />
+                      {activeProfile.branch}
+                    </span>
+                    {activeProfile.baseDir && (
+                      <span className={styles.metaPill}>
+                        /{activeProfile.baseDir}
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.repoActions}>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => void handleSync()}
+                      disabled={isSyncing}
+                    >
+                      <RefreshCw
+                        size={12}
+                        className={isSyncing ? 'spin-icon' : ''}
+                      />
+                      {isSyncing ? '同步中' : '同步仓库'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={onOpenSettings}
+                    >
+                      <Settings2 size={12} />
+                      仓库设置
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div
+                    style={{
+                      fontSize: 11.5,
+                      color: 'var(--text-secondary)',
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    配置 GitHub Token 后即可将图片永久托管至您的仓库。
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      style={{ flex: 1 }}
+                      onClick={onOpenSettings}
+                    >
+                      <Github size={13} />
+                      连接 GitHub 仓库
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-icon btn-sm"
+                      onClick={() => {
+                        resetDemoGallery();
+                        pushToast({ title: '已恢复默认演示图库', variant: 'info' });
+                      }}
+                      title="重置演示图库"
+                    >
+                      <RotateCcw size={13} />
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Collections & Folder Tree */}
+            <div className={styles.navScroll}>
+              <div className={styles.sectionGroup}>
+                <div className={styles.sectionHeader}>
+                  <span>视图空间</span>
+                </div>
                 <button
-                  key={folder}
                   type="button"
                   className={clsx(
                     styles.navItem,
-                    activeFolder === folder && styles.navItemActive,
+                    activeFolder === 'ALL' && styles.navItemActive,
                   )}
                   onClick={() => {
-                    setActiveFolder(folder);
+                    setActiveFolder('ALL');
                     onCloseMobile();
                   }}
-                  title={folder}
                 >
                   <span className={styles.navLabel}>
-                    <Folder size={15} />
-                    <span>{folder}</span>
+                    <Images size={15} />
+                    <span>全部图片资产</span>
                   </span>
-                  <span className={styles.countBadge}>{count}</span>
+                  <span className={styles.countBadge}>{enrichedImages.length}</span>
                 </button>
-              ))
-            )}
-          </div>
-        </div>
 
-        {/* Storage Summary Footer */}
-        <div className={styles.statsCard}>
-          <div className={styles.statsGrid}>
-            <div className={styles.statItem}>
-              <span className={styles.statLabel}>当前库容量</span>
-              <span className={styles.statValue}>{formatBytes(totalBytes)}</span>
+                <button
+                  type="button"
+                  className={clsx(
+                    styles.navItem,
+                    activeFolder === 'FAVORITES' && styles.navItemActive,
+                  )}
+                  onClick={() => {
+                    setActiveFolder('FAVORITES');
+                    onCloseMobile();
+                  }}
+                >
+                  <span className={styles.navLabel}>
+                    <Star size={15} />
+                    <span>星标精选收藏</span>
+                  </span>
+                  <span className={styles.countBadge}>{favoriteCount}</span>
+                </button>
+              </div>
+
+              <div className={styles.sectionGroup}>
+                <div className={styles.sectionHeader}>
+                  <span>仓库目录</span>
+                  <button
+                    type="button"
+                    className={styles.newFolderTrigger}
+                    onClick={() => setAddingFolder((v) => !v)}
+                  >
+                    <FolderPlus size={12} />
+                    新建
+                  </button>
+                </div>
+
+                {addingFolder && (
+                  <form
+                    className={styles.newFolderForm}
+                    onSubmit={handleCreateFolder}
+                  >
+                    <input
+                      type="text"
+                      className="input-field"
+                      style={{ height: 30, fontSize: 12 }}
+                      placeholder="如 blog/2026"
+                      value={newFolderInput}
+                      onChange={(e) => setNewFolderInput(e.target.value)}
+                      autoFocus
+                    />
+                    <button type="submit" className="btn btn-soft btn-sm">
+                      创建
+                    </button>
+                  </form>
+                )}
+
+                {sortedFolders.length === 0 ? (
+                  <div
+                    style={{
+                      padding: '8px 10px',
+                      fontSize: 11.5,
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    暂无目录，上传图片后自动归档生成
+                  </div>
+                ) : (
+                  sortedFolders.map(([folder, count]) => (
+                    <button
+                      key={folder}
+                      type="button"
+                      className={clsx(
+                        styles.navItem,
+                        activeFolder === folder && styles.navItemActive,
+                      )}
+                      onClick={() => {
+                        setActiveFolder(folder);
+                        onCloseMobile();
+                      }}
+                      title={folder}
+                    >
+                      <span className={styles.navLabel}>
+                        <Folder size={14} />
+                        <span>{folder}</span>
+                      </span>
+                      <span className={styles.countBadge}>{count}</span>
+                    </button>
+                  ))
+                )}
+              </div>
             </div>
-            <div className={styles.statItem}>
-              <span className={styles.statLabel}>资产总数</span>
-              <span className={styles.statValue}>{enrichedImages.length} 张</span>
+
+            {/* Footer: Instant Theme Swatch Strip + Storage Stats */}
+            <div className={styles.footerStack}>
+              <div className={styles.quickThemeRow}>
+                <span className={styles.quickThemeLabel}>快速换肤</span>
+                <div className={styles.swatchDots}>
+                  {SURFACE_THEME_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={clsx(
+                        styles.swatchDotBtn,
+                        theme === opt.id && styles.swatchDotActive,
+                      )}
+                      style={{ backgroundColor: opt.canvasHex }}
+                      onClick={() => setTheme(opt.id)}
+                      title={`切换底色：${opt.label}`}
+                      aria-label={`切换底色为${opt.label}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.statsCard}>
+                <div className={styles.statsGrid}>
+                  <div className={styles.statItem}>
+                    <span className={styles.statLabel}>当前库容量</span>
+                    <span className={styles.statValue}>
+                      {formatBytes(totalBytes)}
+                    </span>
+                  </div>
+                  <div className={styles.statItem}>
+                    <span className={styles.statLabel}>资产总数</span>
+                    <span className={styles.statValue}>
+                      {enrichedImages.length} 张
+                    </span>
+                  </div>
+                </div>
+                {savedBytes > 0 && (
+                  <div className={styles.savedTag}>
+                    <span>累计压缩已省</span>
+                    <strong className="tabular-nums">
+                      {formatBytes(savedBytes)}
+                    </strong>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-          {savedBytes > 0 && (
-            <div className={styles.savedTag}>
-              <span>智能压缩已省空间</span>
-              <strong className="tabular-nums">{formatBytes(savedBytes)}</strong>
-            </div>
-          )}
-        </div>
+          </>
+        )}
       </aside>
     </>
   );

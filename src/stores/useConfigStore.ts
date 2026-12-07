@@ -37,6 +37,7 @@ interface ConfigState {
   backdropStyle: BackdropStyle;
   theme: ThemeMode;
   accentColor: AccentColorId;
+  sidebarCollapsed: boolean;
   restrictSyncToBaseDir: boolean;
   pipeline: UploadPipelineSettings;
 
@@ -52,6 +53,8 @@ interface ConfigState {
   setBackdropStyle: (style: BackdropStyle) => void;
   setTheme: (theme: ThemeMode) => void;
   setAccentColor: (accent: AccentColorId) => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
+  toggleSidebarCollapsed: () => void;
   setRestrictSyncToBaseDir: (restrict: boolean) => void;
   updatePipeline: (patch: Partial<UploadPipelineSettings>) => void;
 }
@@ -64,11 +67,12 @@ export const useConfigStore = create<ConfigState>()(
       demoModeForced: false,
       cdnProvider: 'jsdelivr',
       customCdnTemplate: 'https://img.example.com/{path}',
-      preferredLinkFormat: 'markdown',
+      preferredLinkFormat: 'url',
       viewMode: 'masonry',
       backdropStyle: 'checkerboard',
       theme: 'alabaster',
       accentColor: 'monochrome',
+      sidebarCollapsed: false,
       restrictSyncToBaseDir: false,
       pipeline: DEFAULT_PIPELINE_SETTINGS,
 
@@ -118,6 +122,9 @@ export const useConfigStore = create<ConfigState>()(
       setBackdropStyle: (backdropStyle) => set({ backdropStyle }),
       setTheme: (theme) => set({ theme }),
       setAccentColor: (accentColor) => set({ accentColor }),
+      setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
+      toggleSidebarCollapsed: () =>
+        set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
       setRestrictSyncToBaseDir: (restrictSyncToBaseDir) =>
         set({ restrictSyncToBaseDir }),
       updatePipeline: (patch) =>
@@ -127,17 +134,18 @@ export const useConfigStore = create<ConfigState>()(
     }),
     {
       name: 'prism-picbed-config-v1',
-      version: 2,
+      version: 3,
       migrate: (persistedState: unknown, version: number) => {
         const prev = (persistedState || {}) as Record<string, unknown>;
+        const next = { ...prev };
         if (version < 2) {
-          return {
-            ...prev,
-            theme: 'alabaster',
-            accentColor: 'monochrome',
-          };
+          next.theme = 'alabaster';
+          next.accentColor = 'monochrome';
         }
-        return prev;
+        if (version < 3) {
+          next.preferredLinkFormat = 'url';
+        }
+        return next;
       },
     },
   ),

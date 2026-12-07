@@ -501,20 +501,17 @@ export function GithubConfigModal({ open, onClose }: GithubConfigModalProps) {
                     value={newRepoName}
                     onChange={(e) => setNewRepoName(e.target.value)}
                   />
-                  <label
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      fontSize: 12.5,
-                    }}
-                  >
+                  <label className="ui-switch-label">
                     <input
                       type="checkbox"
+                      className="ui-switch-input"
                       checked={newRepoPrivate}
                       onChange={(e) => setNewRepoPrivate(e.target.checked)}
                     />
-                    设为私有仓库
+                    <span className="ui-switch-track">
+                      <span className="ui-switch-thumb" />
+                    </span>
+                    <span>设为私有仓库</span>
                   </label>
                   <button
                     type="button"
@@ -647,21 +644,19 @@ export function GithubConfigModal({ open, onClose }: GithubConfigModalProps) {
                 </span>
               </div>
 
-              <label
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 12.5,
-                  color: 'var(--text-secondary)',
-                }}
-              >
+              <label className="ui-switch-label">
                 <input
                   type="checkbox"
+                  className="ui-switch-input"
                   checked={restrictSyncToBaseDir}
                   onChange={(e) => setRestrictSyncToBaseDir(e.target.checked)}
                 />
-                同步仓库目录树时仅扫描「基础根目录」下的图片（适合与博客源码混放的仓库）
+                <span className="ui-switch-track">
+                  <span className="ui-switch-thumb" />
+                </span>
+                <span>
+                  同步仓库目录树时仅扫描「基础根目录」下的图片（适合与博客源码混放的仓库）
+                </span>
               </label>
             </div>
 
@@ -885,6 +880,7 @@ export function GithubConfigModal({ open, onClose }: GithubConfigModalProps) {
                   </label>
                   <input
                     type="range"
+                    className="ui-range"
                     min={30}
                     max={100}
                     step={2}
@@ -892,7 +888,7 @@ export function GithubConfigModal({ open, onClose }: GithubConfigModalProps) {
                     onChange={(e) =>
                       updatePipeline({ quality: Number(e.target.value) / 100 })
                     }
-                    style={{ accentColor: 'var(--accent-primary)', marginTop: 8 }}
+                    style={{ width: '100%', marginTop: 10 }}
                   />
                 </div>
               </div>
@@ -908,23 +904,19 @@ export function GithubConfigModal({ open, onClose }: GithubConfigModalProps) {
                   gap: 12,
                 }}
               >
-                <label
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    fontWeight: 600,
-                    fontSize: 13,
-                  }}
-                >
+                <label className="ui-switch-label" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                   <input
                     type="checkbox"
+                    className="ui-switch-input"
                     checked={pipeline.watermarkEnabled}
                     onChange={(e) =>
                       updatePipeline({ watermarkEnabled: e.target.checked })
                     }
                   />
-                  启用上传前自动嵌入版权文字水印
+                  <span className="ui-switch-track">
+                    <span className="ui-switch-thumb" />
+                  </span>
+                  <span>启用上传前自动嵌入版权文字水印</span>
                 </label>
 
                 {pipeline.watermarkEnabled && (
