@@ -1,0 +1,9 @@
+services:
+  picbed:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: prism-picbed
+    restart: unless-stopped
+    ports:
+      - "${PICBED_PORT:-8088}:80"
