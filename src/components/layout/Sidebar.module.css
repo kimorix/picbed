@@ -152,27 +152,27 @@
 }
 
 .visibilityPublic {
-  background: var(--success-soft);
-  color: var(--success);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid var(--border-accent);
 }
 
 .visibilityPublic:hover:not(:disabled) {
-  background: var(--success);
-  color: #ffffff;
-  border-color: var(--success);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-bg);
 }
 
 .visibilityPrivate {
-  background: var(--warning-soft);
-  color: var(--warning);
-  border: 1px solid rgba(217, 119, 6, 0.35);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border: 1px solid var(--btn-primary-bg);
 }
 
 .visibilityPrivate:hover:not(:disabled) {
-  background: var(--warning);
-  color: #ffffff;
-  border-color: var(--warning);
+  background: var(--accent-primary-hover);
+  color: var(--btn-primary-fg);
+  border-color: var(--accent-primary-hover);
 }
 
 .repoTitle {
