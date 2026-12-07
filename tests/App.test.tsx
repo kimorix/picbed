@@ -26,8 +26,10 @@ describe('PrismHub App full interactive workflow', () => {
     fireEvent.click(screen.getByLabelText('切换外观主题与强调色'));
     fireEvent.click(screen.getByText('暖砂纸本'));
     expect(document.documentElement.dataset.theme).toBe('ivory');
-    fireEvent.click(screen.getByText('松石黛绿'));
+    fireEvent.click(screen.getByText('薄荷翠绿'));
     expect(document.documentElement.dataset.accent).toBe('emerald');
+    fireEvent.click(screen.getByText('活力暖橙'));
+    expect(document.documentElement.dataset.accent).toBe('orange');
     fireEvent.click(screen.getByText('纯净皓白'));
     expect(document.documentElement.dataset.theme).toBe('alabaster');
 

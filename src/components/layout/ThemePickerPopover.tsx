@@ -124,7 +124,7 @@ export function ThemePickerPopover() {
           </div>
 
           <div>
-            <div className={styles.groupLabel}>2. 按钮与高亮主题色（6 种配色）</div>
+            <div className={styles.groupLabel}>2. 按钮与高亮主题色（9 种配色）</div>
             <div className={styles.accentGrid}>
               {ACCENT_COLOR_OPTIONS.map((acc) => (
                 <button

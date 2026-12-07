@@ -68,31 +68,46 @@ export const ACCENT_COLOR_OPTIONS: AccentColorOption[] = [
   {
     id: 'monochrome',
     label: '曜石极简',
-    swatchHex: '#18181B',
-  },
-  {
-    id: 'emerald',
-    label: '松石黛绿',
-    swatchHex: '#115E59',
+    swatchHex: '#3F3F46',
   },
   {
     id: 'cobalt',
-    label: '瑞士深蓝',
-    swatchHex: '#1D4ED8',
+    label: '晴空蔚蓝',
+    swatchHex: '#3B82F6',
+  },
+  {
+    id: 'emerald',
+    label: '薄荷翠绿',
+    swatchHex: '#10B981',
+  },
+  {
+    id: 'orange',
+    label: '活力暖橙',
+    swatchHex: '#F97316',
+  },
+  {
+    id: 'violet',
+    label: '优雅丁香',
+    swatchHex: '#8B5CF6',
+  },
+  {
+    id: 'rose',
+    label: '樱花柔粉',
+    swatchHex: '#EC4899',
   },
   {
     id: 'bronze',
-    label: '琥珀古铜',
-    swatchHex: '#9A5833',
+    label: '琥珀暖金',
+    swatchHex: '#D97706',
   },
   {
     id: 'burgundy',
-    label: '勃艮第红',
-    swatchHex: '#9F1239',
+    label: '珊瑚玫红',
+    swatchHex: '#F43F5E',
   },
   {
     id: 'slate',
-    label: '静谧岩蓝',
-    swatchHex: '#3F5175',
+    label: '雾蓝岩灰',
+    swatchHex: '#64748B',
   },
 ];

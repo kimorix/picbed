@@ -71,6 +71,12 @@
   font-weight: 600;
 }
 
+.filterPillActive:hover {
+  background: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+  color: var(--btn-primary-fg);
+}
+
 .uniformGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));

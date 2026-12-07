@@ -28,6 +28,9 @@ export type AccentColorId =
   | 'monochrome'
   | 'cobalt'
   | 'emerald'
+  | 'orange'
+  | 'violet'
+  | 'rose'
   | 'bronze'
   | 'burgundy'
   | 'slate';

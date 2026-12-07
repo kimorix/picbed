@@ -213,10 +213,7 @@ export function Sidebar({
               <div className={styles.logoMark}>
                 <Sparkles size={17} />
               </div>
-              <div>
-                <div className={styles.brandTitle}>PrismHub 星图床</div>
-                <div className={styles.brandSub}>GitHub 视觉资产台</div>
-              </div>
+              <div className={styles.brandTitle}>PrismHub 星图床</div>
             </div>
           )}
 

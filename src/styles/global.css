@@ -189,9 +189,9 @@ button {
 }
 
 .btn-primary:hover:not(:disabled) {
-  opacity: 0.9;
-  background: var(--btn-primary-bg);
-  border-color: var(--btn-primary-bg);
+  background: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+  color: var(--btn-primary-fg);
 }
 
 .btn-soft {
@@ -204,7 +204,7 @@ button {
 
 .btn-soft:hover:not(:disabled) {
   background: var(--accent-soft);
-  filter: brightness(0.97);
+  color: var(--accent-text);
   border-color: var(--accent-primary);
 }
 
