@@ -13,7 +13,7 @@ import {
   Presentation,
   UploadCloud,
 } from 'lucide-react';
-import { updateRepoVisibility } from '@/services/githubApi';
+import { getRepoInfo, updateRepoVisibility } from '@/services/githubApi';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { useGalleryStore } from '@/stores/useGalleryStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -109,6 +109,24 @@ export function GalleryContainer({
 
     setMakingPublic(true);
     try {
+      // First check if user already switched the repo to Public on GitHub web
+      const latestMeta = await getRepoInfo(
+        activeProfile.token,
+        activeProfile.owner,
+        activeProfile.repo,
+      );
+      if (!latestMeta.private) {
+        const updatedProfile = { ...activeProfile, isPrivate: false };
+        upsertProfile(updatedProfile, true);
+        await syncFromGithub(updatedProfile, restrictSyncToBaseDir);
+        pushToast({
+          title: `检测到仓库 ${activeProfile.repo} 已是公开库（Public）`,
+          description: '状态已刷新，现在所有图片均可直接使用永久 jsDelivr 加速直链！',
+          variant: 'success',
+        });
+        return;
+      }
+
       await updateRepoVisibility(
         activeProfile.token,
         activeProfile.owner,
@@ -125,12 +143,10 @@ export function GalleryContainer({
       });
     } catch (err) {
       pushToast({
-        title: '修改仓库可见性失败',
+        title: '当前令牌无修改仓库可见性权限',
         description:
-          err instanceof Error
-            ? err.message
-            : '请确认 Token 具备 repo 管理权限，或在 GitHub 网页端将其改为 Public',
-        variant: 'error',
+          '请点击右侧「前往 GitHub 改公开」在网页端改为 Public 后，再点一次「同步仓库」即可刷新状态',
+        variant: 'warning',
       });
     } finally {
       setMakingPublic(false);

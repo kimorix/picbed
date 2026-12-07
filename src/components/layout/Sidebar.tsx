@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { SURFACE_THEME_OPTIONS } from '@/constants/themePresets';
+import { getRepoInfo } from '@/services/githubApi';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { applyMetadataOverlay, useGalleryStore } from '@/stores/useGalleryStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -43,6 +44,7 @@ export function Sidebar({
   const demoModeForced = useConfigStore((s) => s.demoModeForced);
   const restrictSyncToBaseDir = useConfigStore((s) => s.restrictSyncToBaseDir);
   const setActiveProfile = useConfigStore((s) => s.setActiveProfile);
+  const upsertProfile = useConfigStore((s) => s.upsertProfile);
   const sidebarCollapsed = useConfigStore((s) => s.sidebarCollapsed);
   const toggleSidebarCollapsed = useConfigStore((s) => s.toggleSidebarCollapsed);
   const theme = useConfigStore((s) => s.theme);
@@ -98,7 +100,21 @@ export function Sidebar({
   const handleSync = async () => {
     if (!activeProfile) return;
     try {
-      const res = await syncFromGithub(activeProfile, restrictSyncToBaseDir);
+      let profileToSync = activeProfile;
+      try {
+        const latestRepo = await getRepoInfo(
+          activeProfile.token,
+          activeProfile.owner,
+          activeProfile.repo,
+        );
+        if (Boolean(latestRepo.private) !== Boolean(activeProfile.isPrivate)) {
+          profileToSync = { ...activeProfile, isPrivate: latestRepo.private };
+          upsertProfile(profileToSync, true);
+        }
+      } catch {
+        // Continue syncing tree even if repo meta check fails
+      }
+      const res = await syncFromGithub(profileToSync, restrictSyncToBaseDir);
       pushToast({
         title: 'GitHub 仓库同步完成',
         description: `已索引 ${res.count} 张云端图片资产`,
